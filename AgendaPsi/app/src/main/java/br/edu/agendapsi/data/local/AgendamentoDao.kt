@@ -17,5 +17,12 @@ private const val RESUMO = """
 interface AgendamentoDao {
     @Query(RESUMO + " WHERE a.diaEpoch = :dia AND (:profissionalId IS NULL OR a.profissionalId = :profissionalId) ORDER BY a.inicioMinutos, a.id")
     fun observarAgenda(dia: Long, profissionalId: Long?): Flow<List<AgendamentoResumo>>
+    @Query("""
+        SELECT EXISTS(SELECT 1 FROM agendamentos
+            WHERE diaEpoch = :dia AND profissionalId = :profissionalId
+              AND inicioMinutos < :fim AND inicioMinutos + duracaoMinutos > :inicio)
+    """)
+    suspend fun temSobreposicao(dia: Long, profissionalId: Long, inicio: Int, fim: Int): Boolean
+
     @Insert suspend fun inserir(valor: AgendamentoEntity)
 }
