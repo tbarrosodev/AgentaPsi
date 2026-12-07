@@ -17,7 +17,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import br.edu.agendapsi.data.remote.TarefasApi
+import br.edu.agendapsi.data.repository.TarefasRepository
 import br.edu.agendapsi.data.repository.ClinicaRepository
 import br.edu.agendapsi.ui.agenda.*
 import br.edu.agendapsi.ui.avisos.AvisosScreen
@@ -30,10 +30,10 @@ import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.delay
 
 @Composable
-fun AppNavHost(repository: ClinicaRepository, clock: Clock, tarefasApi: TarefasApi) {
+fun AppNavHost(repository: ClinicaRepository, clock: Clock, tarefasRepository: TarefasRepository) {
     val nav = rememberNavController()
-    val inicioVm: InicioViewModel = viewModel(factory = remember(repository, clock, tarefasApi) {
-        InicioViewModel.factory(repository, clock, tarefasApi)
+    val inicioVm: InicioViewModel = viewModel(factory = remember(repository, clock, tarefasRepository) {
+        InicioViewModel.factory(repository, clock, tarefasRepository)
     })
     val agendaVm: AgendaViewModel = viewModel(factory = remember(repository, clock) { AgendaViewModel.factory(repository, clock) })
     val inicio by inicioVm.state.collectAsStateWithLifecycle()

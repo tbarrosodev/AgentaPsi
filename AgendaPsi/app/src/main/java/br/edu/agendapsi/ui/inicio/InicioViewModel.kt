@@ -6,7 +6,7 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import br.edu.agendapsi.data.remote.TarefasApi
+import br.edu.agendapsi.data.repository.TarefasRepository
 import br.edu.agendapsi.data.repository.ClinicaRepository
 import br.edu.agendapsi.ui.components.paraApresentacao
 import java.time.Clock
@@ -30,7 +30,7 @@ class InicioViewModel(
     private val repository: ClinicaRepository,
     private val clock: Clock,
     private val savedState: SavedStateHandle,
-    private val tarefasApi: TarefasApi
+    private val tarefasRepository: TarefasRepository
 ) : ViewModel() {
     private val agora = MutableStateFlow(LocalDateTime.now(clock))
     private val profissional = savedState.getStateFlow<Long?>("profissionalId", null)
@@ -62,7 +62,8 @@ class InicioViewModel(
         consultaTarefas = viewModelScope.launch {
             _tarefas.value = TarefasDemoState.Carregando
             _tarefas.value = try {
-                TarefasDemoState.Disponivel(tarefasApi.consultarTarefas().todos)
+                val resultado = tarefasRepository.consultarTarefas()
+                TarefasDemoState.Disponivel(resultado.tarefas, resultado.usandoCache)
             } catch (erro: CancellationException) {
                 throw erro
             } catch (_: Exception) {
@@ -76,8 +77,8 @@ class InicioViewModel(
     fun tentarNovamente() { atualizarRelogio(); tentativa.value++ }
 
     companion object {
-        fun factory(repository: ClinicaRepository, clock: Clock, tarefasApi: TarefasApi) = viewModelFactory {
-            initializer { InicioViewModel(repository, clock, createSavedStateHandle(), tarefasApi) }
+        fun factory(repository: ClinicaRepository, clock: Clock, tarefasRepository: TarefasRepository) = viewModelFactory {
+            initializer { InicioViewModel(repository, clock, createSavedStateHandle(), tarefasRepository) }
         }
     }
 }

@@ -1,0 +1,19 @@
+{
+  "tarefas": [
+    {
+      "id": 1,
+      "descricao": "Confirmar os horários de amanhã",
+      "concluida": true
+    },
+    {
+      "id": 2,
+      "descricao": "Revisar a agenda da semana",
+      "concluida": false
+    },
+    {
+      "id": 3,
+      "descricao": "Preparar a sala para o próximo atendimento",
+      "concluida": false
+    }
+  ]
+}

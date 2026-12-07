@@ -51,7 +51,10 @@ sealed interface InicioState {
 sealed interface TarefasDemoState {
     data object Carregando : TarefasDemoState
     data object Erro : TarefasDemoState
-    data class Disponivel(val tarefas: List<TarefaDemo>) : TarefasDemoState
+    data class Disponivel(
+        val tarefas: List<TarefaDemo>,
+        val usandoCache: Boolean = false
+    ) : TarefasDemoState
 }
 
 val profissionaisDemo = listOf(Profissional(1, "Ana Costa"), Profissional(2, "Bruno Lima"))

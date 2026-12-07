@@ -3,8 +3,8 @@ package br.edu.agendapsi.ui
 import androidx.lifecycle.SavedStateHandle
 import br.edu.agendapsi.data.local.ProfissionalEntity
 import br.edu.agendapsi.data.model.*
-import br.edu.agendapsi.data.remote.RespostaTarefas
-import br.edu.agendapsi.data.remote.TarefasApi
+import br.edu.agendapsi.data.repository.ConsultaTarefas
+import br.edu.agendapsi.data.repository.TarefasRepository
 import br.edu.agendapsi.data.remote.TarefaDemo
 import br.edu.agendapsi.data.repository.ClinicaRepository
 import br.edu.agendapsi.ui.agenda.*
@@ -25,8 +25,8 @@ class ViewModelsTest {
     private val clock = RelogioTeste()
     private val repository = RepositorioTeste()
     private val dia = LocalDate.of(2026, 10, 9)
-    private val tarefasApi = object : TarefasApi {
-        override suspend fun consultarTarefas() = RespostaTarefas(emptyList())
+    private val tarefasRepository = object : TarefasRepository {
+        override suspend fun consultarTarefas() = ConsultaTarefas(emptyList())
     }
 
     @Before fun preparar() { Dispatchers.setMain(dispatcher) }
@@ -65,7 +65,7 @@ class ViewModelsTest {
     }
 
     @Test fun inicioAtualizaProximosComRelogioETrocaDiaSemInventarRegistros() = runTest(dispatcher) {
-        val vm = InicioViewModel(repository, clock, SavedStateHandle(), tarefasApi)
+        val vm = InicioViewModel(repository, clock, SavedStateHandle(), tarefasRepository)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect() }
         runCurrent()
         assertEquals(1, (vm.state.value.conteudo as InicioState.Disponivel).resumo.proximos.size)
@@ -89,17 +89,16 @@ class ViewModelsTest {
             TarefaDemo("Tarefa 3", false)
         )
         var chamadas = 0
-        val api = object : TarefasApi {
-            override suspend fun consultarTarefas(): RespostaTarefas {
-                assertEquals(3, limite)
+        val tarefasRepository = object : TarefasRepository {
+            override suspend fun consultarTarefas(): ConsultaTarefas {
                 return when (++chamadas) {
                     1 -> throw IOException("Sem conexão")
-                    2 -> RespostaTarefas(tarefas)
-                    else -> RespostaTarefas(emptyList())
+                    2 -> ConsultaTarefas(tarefas, usandoCache = true)
+                    else -> ConsultaTarefas(emptyList())
                 }
             }
         }
-        val vm = InicioViewModel(repository, clock, SavedStateHandle(), api)
+        val vm = InicioViewModel(repository, clock, SavedStateHandle(), tarefasRepository)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect() }
 
         assertEquals(TarefasDemoState.Carregando, vm.tarefas.value)
@@ -111,7 +110,7 @@ class ViewModelsTest {
 
         vm.carregarTarefas()
         runCurrent()
-        assertEquals(TarefasDemoState.Disponivel(tarefas), vm.tarefas.value)
+        assertEquals(TarefasDemoState.Disponivel(tarefas, usandoCache = true), vm.tarefas.value)
 
         vm.carregarTarefas()
         runCurrent()

@@ -1,5 +1,25 @@
 # AgendaPsi
 
+## Arquitetura da atividade: ViewModel e Repository
+
+A tela **Início** atende ao requisito individual de integrar banco e API. `InicioScreen` recebe o estado do `InicioViewModel`, que depende de `TarefasRepository`. A implementação `RoomTarefasRepository` recebe dois Data Sources no construtor: `TarefaDao` (Room, local) e `TarefasApi` (Retrofit, remoto). A criação dessas dependências fica no `AppContainer`.
+
+Ao consultar tarefas, o Repository chama o dbfake em `https://fake-db-pi.vercel.app/dbfake/tbarrosodev/AgentaPsi/tarefas` e substitui a cópia na tabela `tarefas_demo` em uma transação. A rota retorna uma lista JSON com os campos `descricao` e `concluida`. Se a chamada remota falhar, recupera as tarefas salvas no Room. Sem tarefas salvas, o ViewModel publica o estado de erro e a tela oferece uma nova tentativa. Respostas vazias bem-sucedidas limpam a cópia anterior. Cancelamentos de coroutines são propagados.
+
+### Publicar os dados no dbfake
+
+O arquivo `db.json` fica na raiz do repositório Git, ao lado da pasta `AgendaPsi`. Ele contém somente três tarefas fictícias; nenhum dado de pacientes é enviado. Publique esse arquivo na branch padrão do repositório público `tbarrosodev/AgentaPsi`. Depois abra [dbfake com o repositório](https://fake-db-pi.vercel.app/?repo=tbarrosodev%2FAgentaPsi) e confira a rota `GET /tarefas`. A configuração do aplicativo usa a URL sem sessão, para ler o arquivo publicado. Enquanto o `db.json` não estiver no GitHub, a nova rota não fornecerá as tarefas.
+
+Para demonstrar: abra o Início com internet, confira as tarefas e depois desative a conexão e toque em **Atualizar tarefas**. A seção deve continuar exibindo as tarefas e informar que está usando a cópia salva. Reabrir o aplicativo sem conexão também permite consultar essa cópia. Na primeira execução sem conexão, ainda não existe cópia local e a seção mostra erro.
+
+O resumo do Início e a tela **Agenda** continuam usando seus ViewModels e `ClinicaRepository` para observar os agendamentos locais. A Agenda não consulta uma API própria; nesta atividade, a tela que reúne as duas fontes para a parte individual é o Início. Cada colega deve implementar os requisitos na própria tela.
+
+O banco passa da versão 3 para a 4 com migração automática, adicionando a tabela de tarefas. As migrações anteriores permanecem disponíveis. Não há recriação destrutiva do banco.
+
+Referências: [exemplo AulaPRMO](https://github.com/tarsisms/AulaPRMO), [camada de UI](https://developer.android.com/topic/architecture/ui-layer) e [camada de dados](https://developer.android.com/topic/architecture/data-layer).
+
+Os testes unitários cobrem a consulta remota, a substituição do cache, a recuperação offline, falhas sem cache, cancelamento e estados do ViewModel. Os testes instrumentados verificam a persistência após reabrir o banco, a reversão da transação com falha e a migração da versão 3 para a 4 preservando dados. Para executar, use `:app:testDebugUnitTest` e, com um dispositivo conectado, `:app:connectedDebugAndroidTest`.
+
 Projeto acadêmico Android em Kotlin e Jetpack Compose. Telas implementadas: Início e Agenda.
 
 ## Abrir e executar

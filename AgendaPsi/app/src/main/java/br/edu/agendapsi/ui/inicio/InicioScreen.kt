@@ -164,6 +164,12 @@ private fun SecaoTarefasDemo(state: TarefasDemoState, onRecarregar: () -> Unit) 
                 }
             }
             is TarefasDemoState.Disponivel -> {
+                if (state.usandoCache) {
+                    Text("Exibindo tarefas salvas. Não foi possível consultar a API.")
+                }
+                OutlinedButton(onClick = onRecarregar, shape = MaterialTheme.shapes.small) {
+                    Text("Atualizar tarefas")
+                }
                 if (state.tarefas.isEmpty()) {
                     Text("Nenhuma tarefa recebida.")
                 }
@@ -174,9 +180,9 @@ private fun SecaoTarefasDemo(state: TarefasDemoState, onRecarregar: () -> Unit) 
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                     ) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(tarefa.todo, style = MaterialTheme.typography.bodyLarge)
+                            Text(tarefa.descricao, style = MaterialTheme.typography.bodyLarge)
                             Text(
-                                if (tarefa.completed) "Concluída" else "Pendente",
+                                if (tarefa.concluida) "Concluída" else "Pendente",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

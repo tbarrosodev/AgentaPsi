@@ -7,15 +7,16 @@ import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [PacienteEntity::class, ProfissionalEntity::class, AgendamentoEntity::class, AvisoEntity::class],
-    version = 3, exportSchema = true,
-    autoMigrations = [AutoMigration(from = 2, to = 3)])
+@Database(entities = [PacienteEntity::class, ProfissionalEntity::class, AgendamentoEntity::class, AvisoEntity::class, TarefaEntity::class],
+    version = 4, exportSchema = true,
+    autoMigrations = [AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)])
 @TypeConverters(Converters::class)
 abstract class ClinicaDatabase : RoomDatabase() {
     abstract fun pacienteDao(): PacienteDao
     abstract fun profissionalDao(): ProfissionalDao
     abstract fun agendamentoDao(): AgendamentoDao
     abstract fun avisoDao(): AvisoDao
+    abstract fun tarefaDao(): TarefaDao
 }
 
 internal val MIGRATION_1_2 = object : Migration(1, 2) {

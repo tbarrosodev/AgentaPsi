@@ -23,6 +23,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
     buildFeatures { compose = true }
+    sourceSets.getByName("androidTest").assets.srcDir("$projectDir/schemas")
 }
 kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_11) } }
 room { schemaDirectory("$projectDir/schemas") }

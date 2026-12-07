@@ -7,6 +7,8 @@ import br.edu.agendapsi.data.local.MIGRATION_1_2
 import br.edu.agendapsi.data.remote.TarefasApi
 import br.edu.agendapsi.data.repository.ClinicaRepository
 import br.edu.agendapsi.data.repository.RoomClinicaRepository
+import br.edu.agendapsi.data.repository.RoomTarefasRepository
+import br.edu.agendapsi.data.repository.TarefasRepository
 import java.time.Clock
 import java.time.ZoneId
 import kotlinx.serialization.json.Json
@@ -20,10 +22,13 @@ class AppContainer(context: Context) {
         .addMigrations(MIGRATION_1_2)
         .build()
     val repository: ClinicaRepository = RoomClinicaRepository(db, clock)
-    val tarefasApi: TarefasApi by lazy {
+    val tarefasRepository: TarefasRepository by lazy {
+        RoomTarefasRepository(db.tarefaDao(), tarefasApi)
+    }
+    private val tarefasApi: TarefasApi by lazy {
         val json = Json { ignoreUnknownKeys = true }
         Retrofit.Builder()
-            .baseUrl("https://dummyjson.com/")
+            .baseUrl("https://fake-db-pi.vercel.app/dbfake/tbarrosodev/AgentaPsi/")
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
             .build()
             .create(TarefasApi::class.java)
