@@ -6,38 +6,19 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import br.edu.agendapsi.AgendaPsiApplication
 import br.edu.agendapsi.data.local.AvisoEntity
 import br.edu.agendapsi.data.local.avisosDeExemplo
 import br.edu.agendapsi.ui.components.MarcaAgendaPsi
 import br.edu.agendapsi.ui.theme.AgendaPsiTheme
 
 @Composable
-fun AvisosScreen(onVoltar: () -> Unit) {
-    val context = LocalContext.current
-
-    val avisos = remember { mutableStateListOf<AvisoEntity>() }
-    var carregando by remember { mutableStateOf(true) }
-    var erro by remember { mutableStateOf(false) }
-
-    LaunchedEffect(Unit) {
-        try {
-            val app = context.applicationContext as AgendaPsiApplication
-            val dao = app.container.db.avisoDao()
-
-            if (dao.contar() == 0) {
-                dao.inserirTodos(avisosDeExemplo)
-            }
-
-            avisos.addAll(dao.listarTodos())
-        } catch (e: Exception) {
-            erro = true
-        }
-        carregando = false
-    }
+fun AvisosScreen(
+    viewModel: AvisosViewModel,
+    onVoltar: () -> Unit
+) {
+    val uiState by viewModel.uiState.collectAsState()
 
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
         Column(
@@ -54,14 +35,14 @@ fun AvisosScreen(onVoltar: () -> Unit) {
             }
 
             when {
-                carregando -> {
+                uiState.carregando -> {
                     LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                     Text("Carregando avisos…")
                 }
-                erro -> Text("Não foi possível carregar os avisos.")
-                avisos.isEmpty() -> Text("Nenhum aviso no momento.")
+                uiState.erro -> Text("Não foi possível carregar os avisos.")
+                uiState.avisos.isEmpty() -> Text("Nenhum aviso no momento.")
                 else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(avisos) { aviso ->
+                    items(uiState.avisos) { aviso ->
                         AvisoCard(aviso)
                     }
                 }

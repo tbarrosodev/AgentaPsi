@@ -20,6 +20,18 @@ Referências: [exemplo AulaPRMO](https://github.com/tarsisms/AulaPRMO), [camada 
 
 Os testes unitários cobrem a consulta remota, a substituição do cache, a recuperação offline, falhas sem cache, cancelamento e estados do ViewModel. Os testes instrumentados verificam a persistência após reabrir o banco, a reversão da transação com falha e a migração da versão 3 para a 4 preservando dados. Para executar, use `:app:testDebugUnitTest` e, com um dispositivo conectado, `:app:connectedDebugAndroidTest`.
 
+## Etapa 2: telas de Avisos e Feriados
+
+Parte de Ilky André Ramos de Lima. Segui o exemplo da Aula 10 do AulaPRMO, com ViewModel na camada de UI e Repository na camada de dados.
+
+A tela **Feriados** recebe o estado do `FeriadosViewModel`. O ViewModel chama o `FeriadoRepository`, que tem dois Data Sources: o `FeriadoDao` (Room, tabela `feriados`) e o `RemoteFeriadosApiDataSource` (Retrofit, rota `feriados/v1/{ano}` da BrasilAPI). O repositório busca os feriados na API e salva no banco. Quando a API falha, ele devolve os feriados daquele ano que já estão salvos. Se ainda não tiver nada salvo, a tela mostra a mensagem de erro e o botão Tentar novamente.
+
+A tela **Avisos** também passou a usar ViewModel (`AvisosViewModel`) e Repository (`AvisoRepository`, com o `AvisoDao`).
+
+Os repositórios são criados no `AppContainer` e os ViewModels no `AppNavHost`, com `viewModel(initializer = { ... })`, como no exemplo da aula. O banco foi para a versão 5 com migração automática, que cria a tabela `feriados`.
+
+Para testar sem internet: abra Feriados com internet, volte, ative o modo avião e abra de novo. Os feriados do ano continuam aparecendo, agora vindos do banco.
+
 Projeto acadêmico Android em Kotlin e Jetpack Compose. Telas implementadas: Início e Agenda.
 
 ## Abrir e executar

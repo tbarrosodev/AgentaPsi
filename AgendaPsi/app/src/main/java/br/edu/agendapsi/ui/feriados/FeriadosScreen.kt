@@ -9,32 +9,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import br.edu.agendapsi.data.remote.Feriado
-import br.edu.agendapsi.data.remote.RetrofitHelper
+import br.edu.agendapsi.data.model.Feriado
 import br.edu.agendapsi.ui.components.MarcaAgendaPsi
 import br.edu.agendapsi.ui.theme.AgendaPsiTheme
-import java.time.LocalDate
 
 @Composable
-fun FeriadosScreen(onVoltar: () -> Unit) {
-    val feriados = remember { mutableStateListOf<Feriado>() }
-    var ano by remember { mutableIntStateOf(LocalDate.now().year) }
-    var carregando by remember { mutableStateOf(true) }
-    var erro by remember { mutableStateOf(false) }
-    var tentativa by remember { mutableIntStateOf(0) }
-
-    LaunchedEffect(ano, tentativa) {
-        carregando = true
-        erro = false
-        try {
-            val resposta = RetrofitHelper().feriadosApi.listarFeriados(ano)
-            feriados.clear()
-            feriados.addAll(resposta)
-        } catch (e: Exception) {
-            erro = true
-        }
-        carregando = false
-    }
+fun FeriadosScreen(
+    viewModel: FeriadosViewModel,
+    onVoltar: () -> Unit
+) {
+    val uiState by viewModel.uiState.collectAsState()
 
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
         Column(
@@ -60,29 +44,29 @@ fun FeriadosScreen(onVoltar: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                OutlinedButton(onClick = { ano-- }, enabled = !carregando) {
-                    Text("‹ ${ano - 1}")
+                OutlinedButton(onClick = { viewModel.anoAnterior() }, enabled = !uiState.carregando) {
+                    Text("‹ ${uiState.ano - 1}")
                 }
-                Text("$ano", style = MaterialTheme.typography.headlineSmall)
-                OutlinedButton(onClick = { ano++ }, enabled = !carregando) {
-                    Text("${ano + 1} ›")
+                Text("${uiState.ano}", style = MaterialTheme.typography.headlineSmall)
+                OutlinedButton(onClick = { viewModel.proximoAno() }, enabled = !uiState.carregando) {
+                    Text("${uiState.ano + 1} ›")
                 }
             }
 
             when {
-                carregando -> {
+                uiState.carregando -> {
                     LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                     Text("Buscando feriados…")
                 }
-                erro -> {
-                    Text("Não foi possível buscar os feriados. Verifique a internet.")
-                    Button(onClick = { tentativa++ }, shape = MaterialTheme.shapes.small) {
+                uiState.erro -> {
+                    Text(uiState.mensagemErro)
+                    Button(onClick = { viewModel.buscarFeriados() }, shape = MaterialTheme.shapes.small) {
                         Text("Tentar novamente")
                     }
                 }
-                feriados.isEmpty() -> Text("Nenhum feriado encontrado para $ano.")
+                uiState.feriados.isEmpty() -> Text("Nenhum feriado encontrado para ${uiState.ano}.")
                 else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(feriados) { feriado ->
+                    items(uiState.feriados) { feriado ->
                         FeriadoCard(feriado)
                     }
                 }

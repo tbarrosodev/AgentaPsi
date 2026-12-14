@@ -17,12 +17,16 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import br.edu.agendapsi.data.repository.AvisoRepository
+import br.edu.agendapsi.data.repository.FeriadoRepository
 import br.edu.agendapsi.data.repository.TarefasRepository
 import br.edu.agendapsi.data.repository.ClinicaRepository
 import br.edu.agendapsi.ui.agenda.*
 import br.edu.agendapsi.ui.avisos.AvisosScreen
+import br.edu.agendapsi.ui.avisos.AvisosViewModel
 import br.edu.agendapsi.ui.components.*
 import br.edu.agendapsi.ui.feriados.FeriadosScreen
+import br.edu.agendapsi.ui.feriados.FeriadosViewModel
 import br.edu.agendapsi.ui.inicio.*
 import java.time.LocalDate
 import java.time.Clock
@@ -30,7 +34,10 @@ import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.delay
 
 @Composable
-fun AppNavHost(repository: ClinicaRepository, clock: Clock, tarefasRepository: TarefasRepository) {
+fun AppNavHost(
+    repository: ClinicaRepository, clock: Clock, tarefasRepository: TarefasRepository,
+    avisoRepository: AvisoRepository, feriadoRepository: FeriadoRepository
+) {
     val nav = rememberNavController()
     val inicioVm: InicioViewModel = viewModel(factory = remember(repository, clock, tarefasRepository) {
         InicioViewModel.factory(repository, clock, tarefasRepository)
@@ -121,10 +128,16 @@ fun AppNavHost(repository: ClinicaRepository, clock: Clock, tarefasRepository: T
                 onVoltar = { nav.popBackStack() })
         }
         composable<Avisos> {
-            AvisosScreen(onVoltar = { nav.popBackStack() })
+            val avisosViewModel: AvisosViewModel = viewModel(initializer = {
+                AvisosViewModel(avisoRepository = avisoRepository)
+            })
+            AvisosScreen(viewModel = avisosViewModel, onVoltar = { nav.popBackStack() })
         }
         composable<Feriados> {
-            FeriadosScreen(onVoltar = { nav.popBackStack() })
+            val feriadosViewModel: FeriadosViewModel = viewModel(initializer = {
+                FeriadosViewModel(feriadoRepository = feriadoRepository)
+            })
+            FeriadosScreen(viewModel = feriadosViewModel, onVoltar = { nav.popBackStack() })
         }
     }
 }

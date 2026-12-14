@@ -6,10 +6,11 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import br.edu.agendapsi.data.model.Feriado
 
-@Database(entities = [PacienteEntity::class, ProfissionalEntity::class, AgendamentoEntity::class, AvisoEntity::class, TarefaEntity::class],
-    version = 4, exportSchema = true,
-    autoMigrations = [AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)])
+@Database(entities = [PacienteEntity::class, ProfissionalEntity::class, AgendamentoEntity::class, AvisoEntity::class, TarefaEntity::class, Feriado::class],
+    version = 5, exportSchema = true,
+    autoMigrations = [AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5)])
 @TypeConverters(Converters::class)
 abstract class ClinicaDatabase : RoomDatabase() {
     abstract fun pacienteDao(): PacienteDao
@@ -17,6 +18,7 @@ abstract class ClinicaDatabase : RoomDatabase() {
     abstract fun agendamentoDao(): AgendamentoDao
     abstract fun avisoDao(): AvisoDao
     abstract fun tarefaDao(): TarefaDao
+    abstract fun feriadoDao(): FeriadoDao
 }
 
 internal val MIGRATION_1_2 = object : Migration(1, 2) {

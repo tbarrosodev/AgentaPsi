@@ -3,12 +3,13 @@ package br.edu.agendapsi.data.remote
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
-class RetrofitHelper {
+object RetrofitApiHelper {
 
-    private val retrofit = Retrofit.Builder()
+    private val retrofit: Retrofit = Retrofit.Builder()
         .baseUrl("https://brasilapi.com.br/api/")
         .addConverterFactory(GsonConverterFactory.create())
         .build()
 
-    val feriadosApi: FeriadosApi = retrofit.create(FeriadosApi::class.java)
+    val feriadosApi: RemoteFeriadosApiDataSource =
+        retrofit.create(RemoteFeriadosApiDataSource::class.java)
 }
